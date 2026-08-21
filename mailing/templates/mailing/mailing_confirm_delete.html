@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Удаление рассылки{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                Подтверждение удаления
+            </div>
+            <div class="card-body text-center py-4">
+                <div class="display-1 text-danger mb-3">
+                    <i class="fas fa-paper-plane"></i>
+                </div>
+                <h4>Вы уверены, что хотите удалить рассылку?</h4>
+                <p class="text-muted">
+                    <strong>Рассылка #{{ object.id }}</strong><br>
+                    Тема: {{ object.message.subject }}
+                </p>
+                <p class="text-danger small">
+                    <i class="fas fa-exclamation-circle me-1"></i>
+                    Это действие невозможно отменить!
+                </p>
+                <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i> Удалить
+                    </button>
+                    <a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-times me-2"></i> Отмена
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

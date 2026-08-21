@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная - Сервис рассылок{% endblock %}
+
+{% block content %}
+<div class="mt-4">
+    <h1 class="text-center mb-4">📧 Сервис управления рассылками</h1>
+    
+    <div class="alert alert-success">
+        Добро пожаловать, <strong>{{ user.username }}</strong>! 👋
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h2 class="text-primary">📨</h2>
+                    <h3>Рассылки</h3>
+                    <p class="text-muted">Управление рассылками</p>
+                    <a href="{% url 'mailing:mailing_list' %}" class="btn btn-outline-primary">Перейти</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h2 class="text-success">👥</h2>
+                    <h3>Получатели</h3>
+                    <p class="text-muted">Управление получателями</p>
+                    <a href="{% url 'mailing:recipient_list' %}" class="btn btn-outline-success">Перейти</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+                    <h2 class="text-warning">✉️</h2>
+                    <h3>Сообщения</h3>
+                    <p class="text-muted">Управление сообщениями</p>
+                    <a href="{% url 'mailing:message_list' %}" class="btn btn-outline-warning">Перейти</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">📊 Статистика</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="p-3 bg-light rounded">
+                                <h3>{{ stats.total_mailings|default:0 }}</h3>
+                                <p class="text-muted">Всего рассылок</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-light rounded">
+                                <h3>{{ stats.active_mailings|default:0 }}</h3>
+                                <p class="text-muted">Активных рассылок</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-light rounded">
+                                <h3>{{ stats.total_recipients|default:0 }}</h3>
+                                <p class="text-muted">Всего получателей</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="p-3 bg-light rounded">
+                                <h3>{{ stats.successful_attempts|default:0 }}</h3>
+                                <p class="text-muted">Успешных отправок</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

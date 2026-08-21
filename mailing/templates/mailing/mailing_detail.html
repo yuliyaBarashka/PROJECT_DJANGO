@@ -1,0 +1,210 @@
+{% extends 'base.html' %}
+
+{% block title %}Рассылка #{{ mailing.id }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'mailing:mailing_list' %}">Рассылки</a></li>
+            <li class="breadcrumb-item active">Рассылка #{{ mailing.id }}</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-info-circle me-2"></i>
+                    Информация о рассылке
+                </span>
+                <span>
+                    {% if mailing.status == 'Создана' %}
+                        <span class="badge badge-info">
+                            <i class="fas fa-clock me-1"></i> Создана
+                        </span>
+                    {% elif mailing.status == 'Запущена' %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-play me-1"></i> Запущена
+                        </span>
+                    {% elif mailing.status == 'Завершена' %}
+                        <span class="badge badge-secondary">
+                            <i class="fas fa-check me-1"></i> Завершена
+                        </span>
+                    {% elif mailing.status == 'Приостановлена' %}
+                        <span class="badge badge-warning">
+                            <i class="fas fa-pause me-1"></i> Приостановлена
+                        </span>
+                    {% endif %}
+                </span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="fas fa-calendar-alt me-1"></i> Начало:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ mailing.start_time|date:"d.m.Y H:i" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="fas fa-calendar-check me-1"></i> Окончание:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ mailing.end_time|date:"d.m.Y H:i" }}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="fas fa-envelope me-1"></i> Сообщение:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <strong>{{ mailing.message.subject }}</strong>
+                        <p class="text-muted mt-2">{{ mailing.message.body }}</p>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4">
+                        <strong><i class="fas fa-users me-1"></i> Получатели:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        <ul class="list-unstyled">
+                            {% for recipient in mailing.recipients.all %}
+                                <li>
+                                    <i class="fas fa-user text-primary me-1"></i>
+                                    {{ recipient.full_name }} ({{ recipient.email }})
+                                </li>
+                            {% empty %}
+                                <li class="text-muted">Нет получателей</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                        <strong><i class="fas fa-user me-1"></i> Создал:</strong>
+                    </div>
+                    <div class="col-sm-8">
+                        {{ mailing.user.username }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Статистика -->
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="fas fa-chart-bar me-2"></i>
+                Статистика
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="display-4">{{ stats.total|default:0 }}</div>
+                    <div class="text-muted">Всего попыток</div>
+                </div>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <div class="border rounded p-2">
+                            <div class="text-success h4">{{ stats.success|default:0 }}</div>
+                            <small class="text-muted">Успешно</small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="border rounded p-2">
+                            <div class="text-danger h4">{{ stats.failed|default:0 }}</div>
+                            <small class="text-muted">Ошибок</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 text-center">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" 
+                             style="width: {{ stats.success_rate|default:0 }}%;">
+                        </div>
+                    </div>
+                    <small class="text-muted">Успешность: {{ stats.success_rate|default:0|floatformat:1 }}%</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Действия -->
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-cog me-2"></i>
+                Действия
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <form method="post" action="{% url 'mailing:mailing_send' mailing.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="fas fa-paper-plane me-2"></i> Отправить сейчас
+                        </button>
+                    </form>
+                    <a href="{% url 'mailing:mailing_update' mailing.pk %}" 
+                       class="btn btn-primary">
+                        <i class="fas fa-edit me-2"></i> Редактировать
+                    </a>
+                    <a href="{% url 'mailing:mailing_delete' mailing.pk %}" 
+                       class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i> Удалить
+                    </a>
+                    <a href="{% url 'mailing:mailing_list' %}" 
+                       class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i> Назад к списку
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- История попыток -->
+{% if attempts %}
+    <div class="card mt-4">
+        <div class="card-header">
+            <i class="fas fa-history me-2"></i>
+            История отправок
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Получатель</th>
+                            <th>Статус</th>
+                            <th>Ответ сервера</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for attempt in attempts %}
+                            <tr>
+                                <td>{{ attempt.attempt_time|date:"d.m.Y H:i:s" }}</td>
+                                <td>{{ attempt.recipient.full_name }}</td>
+                                <td>
+                                    {% if attempt.status == 'Успешно' %}
+                                        <span class="badge badge-success">
+                                            <i class="fas fa-check me-1"></i> Успешно
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-danger">
+                                            <i class="fas fa-times me-1"></i> Ошибка
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ attempt.server_response|truncatechars:50|default:"—" }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

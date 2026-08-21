@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block title %}Сообщения{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>
+        <i class="fas fa-envelope text-success me-2"></i>
+        Сообщения
+    </h2>
+    <a href="{% url 'mailing:message_create' %}" class="btn btn-success">
+        <i class="fas fa-plus me-2"></i> Создать сообщение
+    </a>
+</div>
+
+{% if messages %}
+    <div class="row">
+        {% for message in messages %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-envelope-open-text text-success me-2"></i>
+                            {{ message.subject }}
+                        </h5>
+                        <p class="card-text text-muted">
+                            {{ message.body|truncatechars:100 }}
+                        </p>
+                        <small class="text-muted">
+                            <i class="fas fa-calendar me-1"></i>
+                            {{ message.created_at|date:"d.m.Y H:i" }}
+                        </small>
+                    </div>
+                    <div class="card-footer bg-transparent">
+                        <div class="btn-group w-100" role="group">
+                            <a href="{% url 'mailing:message_update' message.pk %}" 
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-edit me-1"></i> Редактировать
+                            </a>
+                            <a href="{% url 'mailing:message_delete' message.pk %}" 
+                               class="btn btn-sm btn-outline-danger">
+                                <i class="fas fa-trash me-1"></i> Удалить
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    
+    {% if is_paginated %}
+        <nav>
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fas fa-envelope text-muted"></i>
+        </div>
+        <h4>Нет сообщений</h4>
+        <p class="text-muted">Создайте первое сообщение для рассылок</p>
+        <a href="{% url 'mailing:message_create' %}" class="btn btn-success">
+            <i class="fas fa-plus me-2"></i> Создать сообщение
+        </a>
+    </div>
+{% endif %}
+{% endblock %}

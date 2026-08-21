@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if form.instance.pk %}Редактирование{% else %}Создание{% endif %} рассылки
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-paper-plane me-2"></i>
+                {% if form.instance.pk %}Редактирование{% else %}Создание{% endif %} рассылки
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label for="{{ field.id_for_label }}" class="form-label">
+                                {% if field.name == 'start_time' %}
+                                    <i class="fas fa-calendar-alt me-1"></i>
+                                {% elif field.name == 'end_time' %}
+                                    <i class="fas fa-calendar-check me-1"></i>
+                                {% elif field.name == 'message' %}
+                                    <i class="fas fa-envelope me-1"></i>
+                                {% elif field.name == 'recipients' %}
+                                    <i class="fas fa-users me-1"></i>
+                                {% endif %}
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in field.errors %}
+                                        <i class="fas fa-exclamation-circle me-1"></i>{{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            {% if field.help_text %}
+                                <small class="text-muted d-block mt-1">{{ field.help_text }}</small>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-warning text-white">
+                            <i class="fas fa-save me-2"></i> Сохранить
+                        </button>
+                        <a href="{% url 'mailing:mailing_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times me-2"></i> Отмена
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

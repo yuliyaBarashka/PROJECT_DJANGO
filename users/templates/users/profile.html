@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<div class="row mt-4 justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user-circle me-2"></i>
+                Мой профиль
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="display-1 mb-3">
+                            <i class="fas fa-user-circle text-primary"></i>
+                        </div>
+                        <h4>{{ user.username }}</h4>
+                        <p class="text-muted">
+                            <i class="fas fa-envelope me-1"></i> {{ user.email }}
+                        </p>
+                        {% if user.is_staff %}
+                            <span class="badge badge-info">
+                                <i class="fas fa-crown me-1"></i> Менеджер
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong><i class="fas fa-user me-1"></i> Имя:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {{ user.first_name|default:"Не указано" }}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong><i class="fas fa-user me-1"></i> Фамилия:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {{ user.last_name|default:"Не указано" }}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong><i class="fas fa-calendar me-1"></i> Дата регистрации:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {{ user.date_joined|date:"d.m.Y H:i" }}
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-sm-4">
+                                <strong><i class="fas fa-clock me-1"></i> Последний вход:</strong>
+                            </div>
+                            <div class="col-sm-8">
+                                {{ user.last_login|date:"d.m.Y H:i"|default:"Никогда" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="stat-card primary text-center">
+                            <div class="stat-icon">
+                                <i class="fas fa-paper-plane text-primary"></i>
+                            </div>
+                            <div class="stat-number">{{ user.mailings.count }}</div>
+                            <div class="stat-label">Рассылок</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card success text-center">
+                            <div class="stat-icon">
+                                <i class="fas fa-users text-success"></i>
+                            </div>
+                            <div class="stat-number">{{ user.recipients.count }}</div>
+                            <div class="stat-label">Получателей</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card warning text-center">
+                            <div class="stat-icon">
+                                <i class="fas fa-envelope text-warning"></i>
+                            </div>
+                            <div class="stat-number">{{ user.messages.count }}</div>
+                            <div class="stat-label">Сообщений</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
