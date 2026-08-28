@@ -288,3 +288,32 @@ class ManagerMailingToggleView(LoginRequiredMixin, UserPassesTestMixin, View):
         status = 'активирована' if mailing.is_active else 'отключена'
         messages.success(request, f'Рассылка #{mailing.id} {status}')
         return redirect('mailing:manager_mailings')
+
+
+class MailingSendView(LoginRequiredMixin, View):
+    """
+    Контроллер для отправки рассылки
+    """
+    def post(self, request, pk):
+        mailing = get_object_or_404(Mailing, pk=pk)
+        
+        # Проверка прав
+        if not request.user.is_staff and mailing.user != request.user:
+            messages.error(request, 'У вас нет прав на отправку этой рассылки')
+            return redirect('mailing:mailing_detail', pk=pk)
+        
+        # Проверка разрешения на отправку
+        allowed, message = mailing.is_send_allowed()
+        if not allowed:
+            messages.error(request, f'Ошибка: {message}')
+            return redirect('mailing:mailing_detail', pk=pk)
+        
+        # Отправка рассылки
+        success, result = send_mailing(pk)
+        
+        if success:
+            messages.success(request, f'Рассылка отправлена: {result}')
+        else:
+            messages.error(request, f'Ошибка отправки: {result}')
+        
+        return redirect('mailing:mailing_detail', pk=pk)
